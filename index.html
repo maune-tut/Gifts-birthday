@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday, Bestie 🫶🏽💚!</title>
+    <style>
+        :root {
+            --bg-color: #b356ca;
+            --card-bg: #d664c5;
+            --text-color: #5c4d43;
+            --accent-color: #d4a373;
+            --accent-light: #faedcd;
+            --font-handwritten: 'Georgia', cursive, serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: radial-gradient(#e6ccb2 1px, transparent 1px);
+            background-size: 20px 20px;
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            color: var(--text-color);
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* --- FIXED: Ambient Music Controller Moved to Bottom-Left --- */
+        .audio-controls {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: var(--card-bg);
+            padding: 10px 15px;
+            border-radius: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 100;
+            border: 1px solid var(--accent-light);
+        }
+
+        .audio-btn {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        /* --- Moveable Stickers --- */
+        .sticker {
+            position: absolute;
+            font-size: 2.5rem;
+            cursor: move;
+            user-select: none;
+            z-index: 10;
+            padding: 10px;
+            filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.1));
+            transition: transform 0.1s;
+        }
+        .sticker:active {
+            transform: scale(1.15) rotate(5deg);
+            cursor: grabbing;
+        }
+
+        /* --- Center-Balanced Book Framework --- */
+        .book-container {
+            width: 850px;
+            height: 580px; 
+            position: relative;
+            perspective: 2000px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .book {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.5s;
+        }
+
+        .page {
+            position: absolute;
+            width: 50%;
+            height: 100%;
+            top: 0;
+            right: 0;
+            transform-origin: left center;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1;
+        }
+
+        .page-front, .page-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            padding: 35px;
+            backface-visibility: hidden;
+            box-shadow: inset 3px 0 20px rgba(0,0,0,0.05), 5px 10px 25px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            background: var(--card-bg);
+            border: 1px solid #efeae4;
+        }
+
+        .page-front {
+            border-radius: 0 12px 12px 0;
+        }
+
+        .page-back {
+            transform: rotateY(180deg);
+            border-radius: 12px 0 0 12px;
+        }
+
+        .page.flipped {
+            transform: rotateY(-180deg);
+        }
+
+        #p1 { z-index: 4; }
+        #p2 { z-index: 3; }
+        #p3 { z-index: 2; }
+
+        h1, h2 {
+            font-family: var(--font-handwritten);
+            color: var(--accent-color);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        h2 { font-size: 1.5rem; border-bottom: 2px dashed var(--accent-light); padding-bottom: 8px;}
+
+        .cover-layout {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            border: 3px double var(--accent-color);
+            border-radius: 8px;
+        }
+
+        .letter-content {
+            font-family: var(--font-handwritten);
+            font-size: 1.05rem;
+            line-height: 1.6;
+            color: #4a3e3d;
+            white-space: pre-line;
+        }
+
+        .polaroid-frame {
+            background: white;
+            padding: 10px 10px 25px 10px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.05);
+            transform: rotate(3deg);
+            width: 150px;
+            align-self: center;
+            margin-top: auto;
+            border: 1px solid #eee;
+            text-align: center;
+        }
+
+        .polaroid-placeholder {
+            width: 130px;
+            height: 120px;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            color: #999;
+            margin-bottom: 5px;
+        }
+
+        .reasons-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .reason-item {
+            background: #fff;
+            border: 1px solid var(--accent-light);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .reason-header {
+            background: var(--accent-light);
+            padding: 8px 12px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .reason-body {
+            padding: 0 12px;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out, padding 0.3s ease-out;
+            font-family: var(--font-handwritten);
+            color: #665c54;
+            font-size: 0.9rem;
+        }
+
+        .reason-item.active .reason-body {
+            padding: 10px 12px;
+            max-height: 80px;
+        }
+
+        /* --- FIXED: Optimized Image Layout to stop squishing wide graphics --- */
+        .lyrics-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            overflow-y: auto;
+            height: 400px;
+            padding-right: 8px;
+            margin-top: 15px;
+        }
+
+        .lyrics-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        .lyrics-container::-webkit-scrollbar-thumb {
+            background-color: var(--accent-color);
+            border-radius: 10px;
+        }
+
+        .lyric-card {
+            width: 100%;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+            border: 1px solid #f2ede7;
+            padding: 6px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .lyric-card img {
+            width: 100%;
+            height: auto;
+            object-fit: contain; 
+            border-radius: 6px;
+        }
+
+        .hint-text {
+            position: absolute;
+            bottom: 15px;
+            right: 20px;
+            font-size: 0.75rem;
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+        .page-back .hint-text {
+            left: 20px;
+            right: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- AUDIO CONTROLLER (Fixed: Shifted to bottom left screen) -->
+    <div class="audio-controls">
+        <span>🎵 Background Music</span>
+        <button class="audio-btn" id="playBtn" onclick="toggleAudio()">Play</button>
+        <!-- Linked to the file you shared above -->
+        <audio id="bgMusic" loop src="ILLIT (아일릿) 'NOT CUTE ANYMORE’ Instrumental.mp3"></audio>
+    </div>
+
+    <!-- Background Stickers -->
+    <div class="sticker" style="top: 12%; left: 6%;">🌸</div>
+    <div class="sticker" style="top: 76%; left: 8%;">🧸</div>
+    <div class="sticker" style="top: 10%; right: 8%;">✨</div>
+    <div class="sticker" style="top: 78%; right: 6%;">💖</div>
+
+    <!-- BOOK LAYOUT -->
+    <div class="book-container">
+        <div class="book">
+
+            <!-- PAGE 1: COVER / LETTER PART 1 -->
+            <div class="page" id="p1">
+                <div class="page-front" onclick="flip(1)">
+                    <div class="cover-layout">
+                        <span style="font-size: 3.5rem; margin-bottom: 15px;">📖</span>
+                        <h1>Happy Birthday, Bestie!</h1>
+                        <p style="color: #a88e7a; font-style: italic; font-size: 0.9rem;">Click to open your scrapbook</p>
+                    </div>
+                    <div class="hint-text">Open Book ➔</div>
+                </div>
+                <div class="page-back" onclick="flip(1)">
+                    <div class="letter-content">
+                        <strong>Dearest Bestie,</strong>
+
+                        <strong>Happy Birthday to my favorite person!</strong> 🎂✨
+
+                        I know we don’t get to see each other nearly as much as we’d like to, but I need you to know that the distance and our busy schedules don’t change a single thing. You are constantly on my mind, and I love you so much. 
+                        
+                        Looking back, I am just so incredibly grateful for the day we met. Having you in my life is an absolute gift, and your friendship means the world to me.
+                    </div>
+                    <div class="hint-text">➔ Next Page</div>
+                </div>
+            </div>
+
+            <!-- PAGE 2: LETTER PART 2 / TOP 5 REASONS -->
+            <div class="page" id="p2">
+                <div class="page-front" onclick="flip(2)">
+                    <div class="letter-content">
+                        No matter how much time passes between our hangouts, whenever we do talk, it feels like no time has passed at all. That’s how I know what we have is the real deal. 
+                        
+                        I am so, so sorry that I couldn’t be there in person to celebrate with you today. It breaks my heart to miss it, but please know I would <em>never</em> forget your special day. I am cheering you on from afar! 
+                        
+                        Have the most amazing day, bestie. Missing you tons!
+                        
+                        With all my love,
+                        <strong>Me ❤️</strong>
+                    </div>
+                    <div class="polaroid-frame">
+                        <div class="polaroid-placeholder">Our Photo 📸</div>
+                        <small style="font-family: var(--font-handwritten); font-size: 0.75rem;">Besties Forever</small>
+                    </div>
+                    <div class="hint-text">➔ Next Page</div>
+                </div>
+                <div class="page-back">
+                    <h2>Top 5 Reasons I'm Grateful We Met ✨</h2>
+                    <div class="reasons-list">
+                        <div class="reason-item">
+                            <div class="reason-header" onclick="toggleReason(this)">Reason #1 <span>▼</span></div>
+                            <div class="reason-body">Because you’re the only person who truly gets my weirdest humor and inside jokes.</div>
+                        </div>
+                        <div class="reason-item">
+                            <div class="reason-header" onclick="toggleReason(this)">Reason #2 <span>▼</span></div>
+                            <div class="reason-body">Because no matter how long we go without seeing each other, you’re always my safe space.</div>
+                        </div>
+                        <div class="reason-item">
+                            <div class="reason-header" onclick="toggleReason(this)">Reason #3 <span>▼</span></div>
+                            <div class="reason-body">Because you've seen me at my best and my worst, and you've loved me through it all.</div>
+                        </div>
+                        <div class="reason-item">
+                            <div class="reason-header" onclick="toggleReason(this)">Reason #4 <span>▼</span></div>
+                            <div class="reason-body">Because life is just a million times more fun and colorful with you in it.</div>
+                        </div>
+                        <div class="reason-item">
+                            <div class="reason-header" onclick="toggleReason(this)">Reason #5 <span>▼</span></div>
+                            <div class="reason-body">Because you are the truest, most loyal definition of a best friend.</div>
+                        </div>
+                    </div>
+                    <div class="hint-text" onclick="flip(2)" style="cursor:pointer;">➔ Next Page</div>
+                </div>
+            </div>
+
+            <!-- PAGE 3: LYRIC SNAPSHOTS -->
+            <div class="page" id="p3">
+                <div class="page-front">
+                    <h2>🎵 Songs That Remind Me of You</h2>
+                    
+                    <!-- Scrolling Lyric Images Gallery -->
+                    <div class="lyrics-container">
+                        <div class="lyric-card">
+                            <img src="qrcode_scontent.fmba5-2.fna.fbcdn.net (1).png" alt="Friendship Lyrics Pack 1">
+                        </div>
+                        <div class="lyric-card">
+                            <img src="qrcode_scontent.fmba5-2.fna.fbcdn.net.png" alt="Friendship Lyrics Pack 2">
+                        </div>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: auto; font-family: var(--font-handwritten); color: var(--accent-color); padding-top: 5px;">
+                        <strong>The End ❤️</strong>
+                    </div>
+                    <div class="hint-text" onclick="resetBook()" style="cursor:pointer;">🔄 Restart</div>
+                </div>
+                <div class="page-back"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // --- Flipping Logic ---
+        function flip(pageNum) {
+            const page = document.getElementById(`p${pageNum}`);
+            page.classList.toggle('flipped');
+            
+            if(pageNum === 1) {
+                if(page.classList.contains('flipped')) {
+                    setTimeout(() => { document.getElementById('p1').style.zIndex = 1; }, 300);
+                } else {
+                    document.getElementById('p1').style.zIndex = 4;
+                }
+            }
+            if(pageNum === 2) {
+                if(page.classList.contains('flipped')) {
+                    setTimeout(() => { document.getElementById('p2').style.zIndex = 2; }, 300);
+                } else {
+                    document.getElementById('p2').style.zIndex = 3;
+                }
+            }
+        }
+
+        function resetBook() {
+            document.getElementById('p1').classList.remove('flipped');
+            document.getElementById('p2').classList.remove('flipped');
+            document.getElementById('p1').style.zIndex = 4;
+            document.getElementById('p2').style.zIndex = 3;
+        }
+
+        // --- Interactive Accordion ---
+        function toggleReason(header) {
+            const item = header.parentElement;
+            const isActive = item.classList.contains('active');
+            
+            document.querySelectorAll('.reason-item').forEach(i => {
+                i.classList.remove('active');
+                i.querySelector('span').innerText = '▼';
+            });
+
+            if (!isActive) {
+                item.classList.add('active');
+                header.querySelector('span').innerText = '▲';
+            }
+        }
+
+        // --- Draggable Stickers ---
+        const stickers = document.querySelectorAll('.sticker');
+        let activeSticker = null;
+        let offsetX = 0, offsetY = 0;
+
+        stickers.forEach(sticker => {
+            const start = (x, y) => {
+                activeSticker = sticker;
+                offsetX = x - sticker.offsetLeft;
+                offsetY = y - sticker.offsetTop;
+                sticker.style.zIndex = 1000;
+            };
+            sticker.addEventListener('mousedown', (e) => start(e.clientX, e.clientY));
+            sticker.addEventListener('touchstart', (e) => start(e.touches[0].clientX, e.touches[0].clientY));
+        });
+
+        const move = (x, y) => {
+            if (!activeSticker) return;
+            activeSticker.style.left = `${x - offsetX}px`;
+            activeSticker.style.top = `${y - offsetY}px`;
+        };
+        document.addEventListener('mousemove', (e) => move(e.clientX, e.clientY));
+        document.addEventListener('touchmove', (e) => move(e.touches[0].clientX, e.touches[0].clientY));
+
+        const end = () => { if(activeSticker) { activeSticker.style.zIndex = 10; activeSticker = null; } };
+        document.addEventListener('mouseup', end);
+        document.addEventListener('touchend', end);
+
+        // --- Audio Logic ---
+        function toggleAudio() {
+            const music = document.getElementById('bgMusic');
+            const btn = document.getElementById('playBtn');
+            if (music.paused) {
+                music.play().catch(e => console.log("Audio waiting for player gesture"));
+                btn.innerText = "Pause";
+            } else {
+                music.pause();
+                btn.innerText = "Play";
+            }
+        }
+    </script>
+</body>
+</html>
